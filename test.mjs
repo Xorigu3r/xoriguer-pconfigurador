@@ -39,7 +39,12 @@ for (const perfil of Object.keys(M.PERFILS)) {
   let anterior = 0;
   for (let b = 300; b <= 5000; b += 50) {
     const r = M.munta(CAT, perfil, b);
-    if (!r.ok) { ok(r.minim > b, `${perfil} ${b}: sense muntatge però mínim ${r.minim}`); continue; }
+    if (!r.ok) {
+      ok(r.minim > b, `${perfil} ${b}: sense muntatge però mínim ${r.minim}`);
+      // el mínim que es diu ha de ser el de veritat: amb aquest pressupost funciona i amb 10 € menys no
+      if (b % 200 === 0) ok(M.munta(CAT, perfil, r.minim).ok && !M.munta(CAT, perfil, r.minim - 10).ok, `${perfil} ${b}: el mínim ${r.minim} no és exacte`);
+      continue;
+    }
     ok(r.errors.length === 0, `${perfil} ${b}: errors ${r.errors.map(e => e.k)}`);
     ok(r.total <= b, `${perfil} ${b}: es passa (${r.total})`);
     ok(r.info.coll <= 14, `${perfil} ${b}: coll ${r.info.coll}%`);

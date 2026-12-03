@@ -39,6 +39,8 @@ a { color: var(--taronja); }
 /* Capçalera */
 .cap { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
   background: linear-gradient(180deg, #2A3B53, var(--fons-a)); border-bottom: 1px solid var(--linia); position: sticky; top: 0; z-index: 5; }
+/* la capçalera és fixa: que no tapi el principi del resultat en desplaçar-s'hi */
+#resultat, #sense { scroll-margin-top: calc(84px + env(safe-area-inset-top)); }
 .cap-falco { width: 50px; height: 50px; object-fit: contain; }
 .marca { line-height: 1; flex: 1; min-width: 0; }
 .marca-mot { font-family: var(--titol); font-weight: 800; font-size: 28px; white-space: nowrap; color: var(--crema); }
@@ -252,3 +254,87 @@ button.primari:active:not(:disabled), .boto.primari:active { box-shadow: inset 0
 .targeta { background: linear-gradient(180deg, #2C3B52 0%, #25334A 100%); border-color: #4A5A75; border-bottom-color: #1E2838;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 4px 0 #1A2331, 0 10px 18px rgba(6,10,18,.35); }
 .perfil[aria-checked="true"] { transform: translateY(4px); box-shadow: inset 0 3px 6px rgba(6,10,18,.45), 0 0 0 1px var(--taronja) inset, 0 1px 0 var(--vora3d); }   /* perfil triat: «premut» */
+
+/* ---------------- Fitxes i botons en 3D (03/12/2026) ----------------
+ * Les fitxes de cada peça, les miniatures, les llistes per triar i la fitxa de l'article, aixecades com a peces físiques:
+ * llum a dalt, cantell gruixut a sota, ombra a terra. Amb ratolí, s'inclinen seguint el punter (relleu.js posa --rx/--ry). */
+:root {
+  --cantell: #121A25;
+  --ombra-terra: 0 14px 22px rgba(6,10,18,.42);
+}
+.peca {
+  --rx: 0deg; --ry: 0deg; --alca: 0px;
+  background: linear-gradient(165deg, #34455F 0%, #2A3950 45%, #233147 100%);
+  border: 1px solid #52637F; border-bottom-color: #1B2433;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.13), inset 0 -3px 0 rgba(0,0,0,.18), 0 6px 0 var(--cantell), var(--ombra-terra);
+  margin-bottom: 18px;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--alca));
+  transform-style: preserve-3d;
+  transition: transform .25s ease, box-shadow .25s ease;
+  position: relative;
+}
+.peca::before {   /* reflex de llum que es mou amb la inclinació */
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle at var(--lx, 30%) var(--ly, 0%), rgba(255,255,255,.10), transparent 55%);
+}
+.peca.aixecada { --alca: -4px; box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -3px 0 rgba(0,0,0,.18), 0 10px 0 var(--cantell), 0 22px 30px rgba(6,10,18,.5); }
+.peca.buida { background: rgba(39,53,74,.45); box-shadow: inset 0 3px 8px rgba(6,10,18,.45); border-bottom-color: var(--linia); transform: none; }
+.peca.buida::before { display: none; }
+.peca > * { transition: transform .25s ease; }
+.peca.aixecada > * { transform: translateZ(14px); }   /* en inclinar-la, el contingut «sura» sobre la fitxa */
+
+/* miniatures: foto enmarcada i aixecada */
+.peca .ico.foto { border: 2px solid #E9E2D4; box-shadow: 0 4px 0 #9C978C, 0 8px 12px rgba(6,10,18,.45); margin-bottom: 4px; }
+.peca.aixecada > .ico.foto { transform: translateZ(26px); }
+.peca .ico.foto:hover { border-color: var(--taronja); box-shadow: 0 4px 0 #B84A0A, 0 10px 16px rgba(242,101,15,.35); }
+.peca .ico.foto:active { transform: translateY(3px); box-shadow: 0 1px 0 #9C978C, 0 3px 6px rgba(6,10,18,.4); }
+
+/* botons discrets (Canvia, Treu, Torna a muntar): ara també tenen relleu, més suau */
+button.discret:not(.visor-tanca):not([data-tanca]), .peca .botons button.discret {
+  background: linear-gradient(180deg, rgba(74,92,122,.55), rgba(42,55,76,.55));
+  border: 1px solid rgba(90,108,138,.7); border-bottom-color: #1E2838; color: var(--crema);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 3px 0 var(--vora3d), 0 6px 10px rgba(6,10,18,.3);
+  margin-bottom: 3px; transition: transform .07s, box-shadow .07s;
+}
+button.discret:not(.visor-tanca):not([data-tanca]):active, .peca .botons button.discret:active { transform: translateY(3px); box-shadow: inset 0 2px 4px rgba(0,0,0,.25), 0 0 0 var(--vora3d); }
+/* enllaços de compra: el mateix relleu que el botó principal */
+a.boto { border: 1px solid #FFD38A; border-bottom-color: #B84A0A;
+  background: linear-gradient(180deg, #FFC56A 0%, #FFA82E 45%, #F2650F 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -2px 0 rgba(120,40,0,.25), 0 5px 0 #9A3D08, 0 9px 18px rgba(242,101,15,.35); }
+a.boto:active { transform: translateY(4px); box-shadow: inset 0 2px 4px rgba(120,40,0,.3), 0 1px 0 #9A3D08, 0 2px 6px rgba(242,101,15,.3); }
+/* botons més gruixuts: cantell de 6 px */
+:root { --ombra3d: 0 6px 0 var(--vora3d), 0 11px 18px rgba(6,10,18,.5); }
+button.gran { margin-bottom: 8px; }
+
+/* xifres del resum: plaquetes aixecades */
+.resum-xifres > div { background: linear-gradient(170deg, #3A4C68, #2C3A52); border: 1px solid #52637F; border-bottom-color: #1B2433;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 var(--cantell), 0 8px 14px rgba(6,10,18,.35); }
+
+/* llistes per triar i altres botigues: cada opció és una fitxa amb relleu */
+.alternatives li button, .botigues li a {
+  background: linear-gradient(170deg, #3A4B66 0%, #2E3D55 100%);
+  border: 1px solid #52637F; border-bottom-color: #1B2433;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 var(--cantell), 0 8px 12px rgba(6,10,18,.35);
+  margin: 4px 0 10px; transition: transform .1s, box-shadow .1s;
+}
+.alternatives li button:hover:not(:disabled), .botigues li a:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 6px 0 var(--cantell), 0 12px 16px rgba(6,10,18,.4); }
+.alternatives li button:active:not(:disabled), .botigues li a:active { transform: translateY(3px); box-shadow: inset 0 2px 5px rgba(0,0,0,.3), 0 1px 0 var(--cantell); }
+.alternatives li button.actual { border-color: var(--taronja); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px var(--taronja), 0 4px 0 #9A3D08, 0 8px 14px rgba(242,101,15,.25); }
+.alternatives li button.amb-foto > .mini { border: 2px solid #E9E2D4; box-shadow: 0 3px 0 #9C978C, 0 5px 8px rgba(6,10,18,.4); }
+
+/* fitxa de l'article */
+.dialeg { box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 8px 0 var(--cantell), 0 30px 60px rgba(4,8,14,.6); border-bottom-color: #1B2433; }
+.fx-foto { border: 3px solid #E9E2D4; box-shadow: 0 6px 0 #9C978C, 0 14px 22px rgba(6,10,18,.5); transition: transform .15s, box-shadow .15s; margin-bottom: 6px; }
+.fx-foto:hover:not(:disabled) { transform: translateY(-3px) rotateX(3deg); box-shadow: 0 9px 0 #9C978C, 0 20px 28px rgba(6,10,18,.55); }
+.fx-foto:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #9C978C, 0 4px 8px rgba(6,10,18,.4); }
+.fx-lupa { box-shadow: 0 3px 0 #0E151F, 0 5px 8px rgba(0,0,0,.4); }
+.fx-taula { border-collapse: separate; border-spacing: 0; border-radius: 12px; overflow: hidden;
+  background: linear-gradient(170deg, #34455F, #2A3950); border: 1px solid #52637F; border-bottom-color: #1B2433;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 5px 0 var(--cantell), 0 10px 16px rgba(6,10,18,.35); margin-bottom: 14px; }
+.fx-taula tr:last-child th, .fx-taula tr:last-child td { border-bottom: 0; }
+.visor-marc img { box-shadow: 0 8px 0 #9C978C, 0 24px 40px rgba(0,0,0,.55); }
+
+@media (prefers-reduced-motion: reduce) {
+  .peca, .alternatives li button, .fx-foto { transition: none; }
+  .peca { transform: none !important; }
+}

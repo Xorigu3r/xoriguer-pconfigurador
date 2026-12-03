@@ -294,7 +294,18 @@
       const m = cands.find(c => c.punts >= top * P.tol);
       if (!tria || m.punts > tria.punts * 1.04) tria = m; // un nivell més baix només si guanya > 4 %
     }
-    if (!tria) return { ok: false, minim: isFinite(minim) ? Math.ceil(minim) : null };
+    if (!tria) {
+      if (!isFinite(minim)) return { ok: false, minim: null };
+      // `minim` és el cost amb els mínims de qualitat d'aquest pressupost; amb més pressupost els mínims pugen,
+      // així que es busca el pressupost que de veritat funciona (múltiple de 10, com el consell de l'app).
+      if (opcions && opcions.senseMinim) return { ok: false, minim: Math.ceil(minim) };
+      const prova = v => munta(cat, perfil, v, Object.assign({}, opcions, { senseMinim: true })).ok;
+      let lo = Math.max(pressupost, Math.floor(minim / 10) * 10 - 10), hi = Math.ceil(minim / 10) * 10;
+      let passos = 0;
+      while (!prova(hi)) { lo = hi; hi = Math.ceil(hi * 1.08 / 10) * 10; if (++passos > 40) return { ok: false, minim: null }; }
+      while (hi - lo > 10) { const m = Math.ceil((lo + hi) / 20) * 10; if (m >= hi) break; if (prova(m)) hi = m; else lo = m; }
+      return { ok: false, minim: hi };
+    }
 
     const parts = millora(cat, perfil, b, tria.parts, preus, fixades);
     return resultat(perfil, pressupost, parts, preus);

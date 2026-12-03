@@ -18,7 +18,7 @@
   $('#idioma').addEventListener('change', e => { desa('idioma', e.target.value); location.reload(); });
   I18N.tradueix(document.body);
   document.title = 'Xoriguer PConfigurador';
-  const VERSIO = '1.3.0'; // igual que package.json
+  const VERSIO = '1.4.0'; // igual que package.json
 
   // ---------- Plataforma i lectura de pàgines ----------
   const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
@@ -104,7 +104,14 @@
       pintaEstatPreus();
       for (const k in minims) delete minims[k];
       pintaPerfil();
-      if (estat.res) munta(false);
+      // Amb els preus nous: a mà no es toca res (només es recalcula el resum); en automàtic es torna a muntar,
+      // tret que la persona hagi canviat peces (llavors es mantenen i només s'actualitzen els preus).
+      if (estat.mode === 'ma') pintaMa(false);
+      else if (estat.resAuto && estat.resAuto.canviat) {
+        const p = estat.resAuto.parts;
+        estat.res = estat.resAuto = Object.assign(M.canvia(CAT, estat.perfil, estat.pressupost, p, 'cpu', p.cpu, preus()), { auto: true, canviat: true });
+        pinta(estat.res, false);
+      } else if (estat.resAuto) munta(false);
     }
   }
   $('#actualitza').addEventListener('click', () => actualitzaPreus(false));
@@ -125,6 +132,12 @@
     const info = $('#act-info'), boto = $('#busca-act'), baixa = $('#baixa-act');
     baixa.hidden = true;
     if (PLATAFORMA === 'web') { info.textContent = T_('La web sempre té la versió més nova: no cal actualitzar res.'); return; }
+    // app d'Android: s'actualitza sense reinstal·lar (xoriguer-actualitza.js)
+    if (window.XActualitza && window.XActualitza.natiu) {
+      boto.disabled = true;
+      try { await window.XActualitza.comprova(true, s => { if (s) info.textContent = s; }); } finally { boto.disabled = false; }
+      return;
+    }
     boto.disabled = true; info.textContent = T_('Buscant…');
     try {
       const r = await fetch(URL_VERSIO + '?t=' + Date.now(), { cache: 'no-store' });
@@ -141,10 +154,13 @@
     } finally { boto.disabled = false; }
   }
   $('#busca-act').addEventListener('click', buscaActualitzacions);
+  // Avís automàtic en obrir l'app d'Android (i en tornar-hi al cap d'1 h) si hi ha versió nova.
+  if (window.XActualitza) window.XActualitza.inicia({ app: 'pconfigurador', versio: VERSIO });
   $$('a[data-extern]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); obreEnllac(a.href); }));
 
   // ---------- Estat de la pantalla ----------
-  const estat = { perfil: M.PERFILS[llegeix('perfil', 'gamer')] ? llegeix('perfil', 'gamer') : 'gamer', pressupost: llegeix('pressupost', 1200), res: null, mode: llegeix('mode', 'auto') };
+  // res = el que es veu; resAuto = el darrer muntatge automàtic (es conserva en passar a Manual i tornar)
+  const estat = { perfil: M.PERFILS[llegeix('perfil', 'gamer')] ? llegeix('perfil', 'gamer') : 'gamer', pressupost: llegeix('pressupost', 1200), res: null, resAuto: null, mode: llegeix('mode', 'auto') };
   // Muntatge a mà: peces triades (gpu/cooler a null i triats = gràfics integrats / dissipador de sèrie).
   const PER_ID = Object.fromEntries(M.SLOTS.flatMap(s => CAT[s].map(p => [p.id, p])));
   const ma = { parts: {}, triades: {} };
@@ -165,19 +181,17 @@
     const min = minim(estat.perfil);
     $('#consell').textContent = T_('Amb els preus d\'ara, a partir de {m} €. El més raonable per a aquest ús: fins a {b} €.', { m: (min || r[0]).toLocaleString(I18N.llengua), b: r[1].toLocaleString(I18N.llengua) });
   }
-  // Pressupost mínim amb els preus actuals (cerca binària sobre el motor).
+  // Pressupost mínim amb els preus actuals (el motor el busca quan no hi arriba; múltiple de 10).
   const minims = {};
   function minim(perfil) {
     if (minims[perfil]) return minims[perfil];
-    let lo = 300, hi = 6000;
-    if (!M.munta(CAT, perfil, hi, { preus: preus() }).ok) return null;
-    while (hi - lo > 10) { const m = (lo + hi) >> 1; if (M.munta(CAT, perfil, m, { preus: preus() }).ok) hi = m; else lo = m; }
-    return (minims[perfil] = Math.ceil(hi / 10) * 10);
+    const r = M.munta(CAT, perfil, 300, { preus: preus() });
+    return (minims[perfil] = r.ok ? 300 : r.minim);
   }
   $$('.perfil[data-perfil]').forEach(b => b.addEventListener('click', () => {
     estat.perfil = b.dataset.perfil; desa('perfil', estat.perfil); pintaPerfil();
-    if (estat.mode === 'ma') pintaMa(false);
-    else if (estat.res) munta(true);
+    if (estat.mode === 'ma') { estat.resAuto = null; pintaMa(false); } // el muntatge automàtic era d'un altre ús
+    else if (estat.resAuto) munta(true);
   }));
 
   // ---------- Mode: automàtic o a mà ----------
@@ -189,7 +203,7 @@
     $('#buida').hidden = m !== 'ma';
     $('#refa').hidden = m === 'ma';
     if (m === 'ma') pintaMa(desplaca);
-    else if (estat.res && estat.res.auto) pinta(estat.res, false);
+    else if (estat.resAuto) { estat.res = estat.resAuto; pinta(estat.res, desplaca); }
     else { estat.res = null; $('#resultat').hidden = true; }
   }
   $$('.mode').forEach(b => b.addEventListener('click', () => posaMode(b.dataset.mode, true)));
@@ -266,7 +280,13 @@
     massaPressupost: 'Per a aquest ús, passat de {max} € no s\'hi guanya gaire: et sobren diners.',
   };
   const missatge = m => T_(MISSATGES[m.k] || m.k, Object.assign({}, m.p, m.p.s ? { s: T_(NOM_SLOT[m.p.s]) } : {}));
-  const euros = v => (Math.round(v * 100) / 100).toLocaleString(I18N.llengua, { style: 'currency', currency: 'EUR', maximumFractionDigits: v >= 100 ? 0 : 2 });
+  // Sense cèntims a partir de 100 € o si l'import és rodó («68 €», «88,90 €»). El mínim de decimals s'ha de dir
+  // sempre: els WebView antics donen RangeError si el màxim és més petit que el mínim per defecte de l'euro (2).
+  const euros = v => {
+    v = Math.round(v * 100) / 100;
+    const d = Math.abs(v) >= 100 || Number.isInteger(v) ? 0 : 2;
+    return v.toLocaleString(I18N.llengua, { style: 'currency', currency: 'EUR', minimumFractionDigits: d, maximumFractionDigits: d });
+  };
 
   function especificacions(s, p) {
     if (!p) return s === 'gpu' ? T_('Fa servir els gràfics del processador') : T_('El que ve amb el processador');
@@ -321,13 +341,13 @@
   function munta(desplaca) {
     const r = M.munta(CAT, estat.perfil, estat.pressupost, { preus: preus() });
     if (!r.ok) {
-      estat.res = null;
+      estat.res = estat.resAuto = null;
       $('#resultat').hidden = true; $('#sense').hidden = false;
       $('#sense-text').textContent = r.minim ? T_('Amb els preus d\'ara, el PC més econòmic per a aquest ús que sigui compatible i equilibrat costa uns {m}. Puja el pressupost o tria un altre ús.', { m: euros(r.minim) }) : T_('No s\'ha trobat cap combinació vàlida.');
       return;
     }
     r.auto = true;
-    estat.res = r;
+    estat.res = estat.resAuto = r;
     pinta(r, desplaca);
   }
 
@@ -364,7 +384,7 @@
     }
     if (falten.length) {
       const li = document.createElement('li');
-      li.textContent = '🧩 ' + T_('Falten: {l}. Tria-les tu o prem «Completa el que falta».', { l: falten.map(s => T_(NOM_SLOT[s]).toLowerCase()).join(', ') });
+      li.textContent = '🧩 ' + T_(falten.length === 1 ? 'Falta: {l}. Tria-la tu o prem «Completa el que falta».' : 'Falten: {l}. Tria-les tu o prem «Completa el que falta».', { l: falten.map(s => T_(NOM_SLOT[s]).toLowerCase()).join(', ') });
       $('#r-avisos').append(li);
     }
 
@@ -597,7 +617,7 @@
       b.addEventListener('click', () => {
         $('#dlg-alt').close();
         if (actual) return;
-        estat.res = M.canvia(CAT, estat.perfil, estat.pressupost, r.parts, s, a.peca, P);
+        estat.res = estat.resAuto = Object.assign(M.canvia(CAT, estat.perfil, estat.pressupost, r.parts, s, a.peca, P), { auto: true, canviat: true });
         pinta(estat.res, false);
         if (estat.res.errors.length) toast(T_('Atenció: amb aquest canvi hi ha peces incompatibles.'));
       });

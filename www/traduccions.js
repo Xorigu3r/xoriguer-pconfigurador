@@ -102,6 +102,7 @@
     ['Tria-la', 'Elígela', 'Choisir', 'Choose'],
     ['Treu', 'Quitar', 'Retirer', 'Remove'],
     ['Les peces que has triat són compatibles entre elles.', 'Las piezas que has elegido son compatibles entre sí.', 'Les pièces choisies sont compatibles entre elles.', 'The parts you picked are compatible with each other.'],
+    ['Falta: {l}. Tria-la tu o prem «Completa el que falta».', 'Falta: {l}. Elígela tú o pulsa «Completa lo que falta».', 'Il manque : {l}. Choisissez-la ou appuyez sur « Compléter le reste ».', 'Missing: {l}. Pick it yourself or press “Fill in the rest”.'],
     ['Falten: {l}. Tria-les tu o prem «Completa el que falta».', 'Faltan: {l}. Elígelas tú o pulsa «Completa lo que falta».', 'Il manque : {l}. Choisissez-les ou appuyez sur « Compléter le reste ».', 'Missing: {l}. Pick them yourself or press “Fill in the rest”.'],
     ['Si la tries, es traurà: {l}.', 'Si la eliges, se quitará: {l}.', 'Si vous la choisissez, on retirera : {l}.', 'If you pick it, this will be removed: {l}.'],
     ["S'ha tret: {l}. No era compatible amb la peça nova.", 'Se ha quitado: {l}. No era compatible con la pieza nueva.', 'Retiré : {l}. Ce n’était pas compatible avec la nouvelle pièce.', 'Removed: {l}. It wasn’t compatible with the new part.'],
