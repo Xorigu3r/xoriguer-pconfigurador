@@ -23,8 +23,8 @@
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "8.6.0",
-    "electron": "^38.2.0",
-    "electron-builder": "^26.0.12"
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "cat.xoriguer.pconfigurador",

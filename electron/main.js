@@ -1,12 +1,24 @@
 // Xoriguer PConfigurador — escriptori (Windows .exe i Linux). Obre www/ i fa de pont per llegir les botigues:
 // des del procés principal no hi ha CORS, i les peticions surten com un navegador normal.
-const { app, BrowserWindow, ipcMain, net, shell, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, net, shell, Menu, session } = require('electron');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const B = require('../www/botigues.js');
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 // Només es llegeixen les botigues del cercador de preus.
 const PERMESOS = /^https:\/\/(www\.)?(alternate\.es|ldlc\.com)\//;
+
+const WWW = path.join(__dirname, '..', 'www');
+const BASE = pathToFileURL(WWW).href + '/';   // file:///.../www/: l'app no surt d'aquí
+// Permisos del navegador: només els que fa servir l'app (copiar)
+// i només per a les seves pàgines (file:// de www); la resta (càmera, micròfon, ubicació, notificacions...), denegats.
+const PERMISOS = new Set(['clipboard-sanitized-write']);
+const nostra = u => /^file:/.test(u || '');
+function limitaPermisos(s) {
+  s.setPermissionRequestHandler((wc, permis, ok, d) => ok(PERMISOS.has(permis) && nostra((d && d.requestingUrl) || (wc && wc.getURL()))));
+  s.setPermissionCheckHandler((wc, permis, origen) => PERMISOS.has(permis) && nostra(origen));
+}
 
 function crea() {
   const w = new BrowserWindow({
@@ -17,7 +29,7 @@ function crea() {
     autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
-  w.loadFile(path.join(__dirname, '..', 'www', 'index.html'));
+  w.loadFile(path.join(WWW, 'index.html'));
   // Prova automàtica: XoriguerPConfigurador --prova → busca el preu d'una peça des de la pàgina i surt.
   if (process.argv.includes('--prova')) {
     w.webContents.once('did-finish-load', async () => {
@@ -38,7 +50,7 @@ function crea() {
     return { action: 'deny' };
   });
   w.webContents.on('will-navigate', (e, url) => {
-    if (!url.startsWith('file:')) { e.preventDefault(); if (/^https?:\/\//.test(url)) shell.openExternal(url); }
+    if (!url.startsWith(BASE)) { e.preventDefault(); if (/^https?:\/\//i.test(url)) shell.openExternal(url); }
   });
 }
 
@@ -52,5 +64,5 @@ ipcMain.handle('obte', async (_e, url) => {
 ipcMain.handle('obre', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 
 Menu.setApplicationMenu(null);
-app.whenReady().then(crea);
+app.whenReady().then(() => { limitaPermisos(session.defaultSession); crea(); });
 app.on('window-all-closed', () => app.quit());
