@@ -48,7 +48,10 @@
     }
   };
   if (obte) obte = reintenta(obte);
+  // Enllaços llegits de les botigues: només http(s) (mai javascript: ni res més)
+  const webSegura = url => /^https?:\/\//i.test(String(url || '')) ? String(url) : null;
   function obreEnllac(url) {
+    url = webSegura(url); if (!url) return;
     if (PLATAFORMA === 'escriptori') window.natiu.obre(url);
     else window.open(url, '_blank', 'noopener');
   }
@@ -148,7 +151,7 @@
       const linux = window.natiu && window.natiu.so === 'linux';
       const url = PLATAFORMA === 'android' ? v.apk : linux ? v.linux : v.url;
       info.textContent = T_('Hi ha una versió nova: {n} (tens la {v}).', { n: nova, v: VERSIO });
-      baixa.href = url || 'https://xoriguer.dev/'; baixa.hidden = false;
+      baixa.href = webSegura(url) || 'https://xoriguer.dev/'; baixa.hidden = false;
     } catch {
       info.textContent = T_('No s\'ha pogut comprovar: mira si tens connexió a internet.');
     } finally { boto.disabled = false; }
@@ -434,7 +437,7 @@
       if (p) {
         const enll = B.enllacos(p, o && o.preu != null ? o : null);
         const dir = enll.find(e => e.directe);
-        const a = document.createElement('a'); a.className = 'boto'; a.href = dir ? dir.url : enll[0].url; a.target = '_blank'; a.rel = 'noopener';
+        const a = document.createElement('a'); a.className = 'boto'; a.href = webSegura(dir ? dir.url : enll[0].url) || '#'; a.target = '_blank'; a.rel = 'noopener';
         a.textContent = dir ? T_('Compra a {b}', { b: dir.botiga }) : T_('Busca-la');
         a.addEventListener('click', e => { e.preventDefault(); obreEnllac(a.href); });
         bt.append(a);
@@ -486,7 +489,7 @@
     const bt = $('#fx-botons'); bt.innerHTML = '';
     const enll = B.enllacos(p, o && o.preu != null ? o : null);
     const dir = enll.find(e => e.directe);
-    const a = document.createElement('a'); a.className = 'boto'; a.href = dir ? dir.url : enll[0].url;
+    const a = document.createElement('a'); a.className = 'boto'; a.href = webSegura(dir ? dir.url : enll[0].url) || '#';
     a.textContent = dir ? T_('Compra a {b}', { b: dir.botiga }) : T_('Busca-la');
     a.addEventListener('click', e => { e.preventDefault(); obreEnllac(a.href); });
     const mes = document.createElement('button'); mes.textContent = T_('Altres botigues');
