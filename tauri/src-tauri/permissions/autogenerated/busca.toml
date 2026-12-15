@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-busca"
+description = "Enables the busca command without any pre-configured scope."
+commands.allow = ["busca"]
+
+[[permission]]
+identifier = "deny-busca"
+description = "Denies the busca command without any pre-configured scope."
+commands.deny = ["busca"]

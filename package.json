@@ -13,7 +13,8 @@
     "copy:cap": "node -e \"require('fs').copyFileSync('node_modules/@capacitor/core/dist/capacitor.js','www/capacitor.js')\"",
     "sync": "npm run copy:cap && npx cap sync android",
     "apk": "npm run sync && powershell -ExecutionPolicy Bypass -File scripts/build-apk.ps1",
-    "exe": "electron-builder --win",
+    "exe": "python -I ../Xoriguer-Eines/comu/tauri/genera.py tauri --construeix --copia",
+    "exe:electron": "electron-builder --win",
     "linux": "electron-builder --linux"
   },
   "dependencies": {

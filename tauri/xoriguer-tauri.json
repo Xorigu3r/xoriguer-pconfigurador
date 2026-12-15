@@ -1,0 +1,28 @@
+{
+  "app": "pconfigurador",
+  "nom": "Xoriguer PConfigurador",
+  "titol": "Xoriguer PConfigurador",
+  "exe": "XoriguerPConfigurador",
+  "identificador": "cat.xoriguer.pconfigurador",
+  "versio": "1.5.0",
+  "electron": "xoriguer-pconfigurador",
+  "electron_pkg": "../package.json",
+  "origen_electron": "file://",
+  "www": "../www",
+  "icona": "../build/icon.ico",
+  "icona_png": "../build/icon.png",
+  "mida": [
+    1100,
+    880,
+    380,
+    500
+  ],
+  "portable": true,
+  "botigues": [
+    "https://alternate.es/",
+    "https://www.alternate.es/",
+    "https://ldlc.com/",
+    "https://www.ldlc.com/"
+  ],
+  "sortida": "../dist/XoriguerPConfigurador.exe"
+}

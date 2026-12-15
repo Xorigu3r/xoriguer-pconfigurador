@@ -1,0 +1,43 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Xoriguer PConfigurador",
+  "mainBinaryName": "XoriguerPConfigurador",
+  "version": "1.5.0",
+  "identifier": "cat.xoriguer.pconfigurador",
+  "build": {
+    "frontendDist": "../../www"
+  },
+  "app": {
+    "windows": [],
+    "withGlobalTauri": false,
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": false,
+    "targets": [
+      "nsis"
+    ],
+    "publisher": "Xoriguer",
+    "copyright": "Xoriguer",
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "Catalan"
+        ],
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "hooks.nsh"
+      }
+    }
+  }
+}
