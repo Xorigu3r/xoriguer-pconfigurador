@@ -7,7 +7,7 @@ android {
         applicationId "cat.xoriguer.pconfigurador"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 9
+        versionCode 10
         versionName "1.4.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -34,8 +34,10 @@ android {
     buildTypes {
         release {
             signingConfig propsClau.exists() ? signingConfigs.xoriguer : signingConfigs.debug
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // R8 (16/12/2026): treu el codi de les llibreries que no es fa servir i els recursos sobrers
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
